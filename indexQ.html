@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Traductor a maya</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0068d6">
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--tx:#111;--mut:#5f5f69;--ac:#0068d6;--rec:#c9352b;--bd:#d8d8de}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--tx:#f2f2f7;--mut:#a1a1a8;--bd:#38383a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 12px calc(20px + env(safe-area-inset-bottom))}
+h1{font-size:22px;margin:4px 0 12px}
+h2{font-size:16px;margin:0 0 10px}
+.card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
+p{margin:8px 0 0;color:var(--mut);font-size:14px}
+p:empty{display:none}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+select,textarea{width:100%;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit}
+select{min-height:48px;padding:0 10px;margin-bottom:10px}
+textarea{min-height:130px;padding:12px;resize:vertical;display:block}
+button{width:100%;min-height:48px;border:0;border-radius:12px;padding:10px 14px;background:var(--ac);color:#fff;font:inherit;font-weight:600;margin-top:10px;touch-action:manipulation;cursor:pointer}
+button.sec{background:var(--bd);color:var(--tx)}
+button.rec{background:var(--rec)}
+button:disabled{opacity:.5}
+#mic{min-height:60px;font-size:18px;margin:0 0 10px}
+.fila{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html,body{height:100%;overflow:hidden}
+.wrap{height:100vh;height:100dvh;display:flex;flex-direction:column;gap:10px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+h1,select{margin:0;flex:none}
+.wrap button{margin:0;flex:none}
+#vista{flex:1 1 0;min-height:0;overflow:hidden;background:var(--card);color:var(--tx);font-weight:400;font-size:18px;border:1px solid var(--bd)}
+.wrap #mic0{min-height:64px;font-size:19px}
+dialog{width:calc(100% - 20px);max-width:540px;max-height:calc(100dvh - 20px);margin:calc(10px + env(safe-area-inset-top)) auto auto;border:0;border-radius:18px;padding:14px;background:var(--card);color:var(--tx);overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog textarea{height:28vh;height:28dvh;min-height:90px;resize:none}
+#mic{min-height:52px;margin:0 0 10px}
+.res{border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:10px}
+.res h3{margin:0;font-size:13px;color:var(--mut)}
+.res div{max-height:14dvh;overflow:auto;font-size:18px;margin-top:4px;white-space:pre-wrap}
+.res button{margin-top:8px}
+dialog h2{margin-bottom:10px}
+[hidden]{display:none!important}
+#lista{max-height:40dvh;overflow:auto;margin-bottom:10px}
+.item{display:flex;gap:8px;margin-bottom:8px}
+.item button{margin:0}
+.item .f{flex:1;text-align:start;font-size:18px}
+.item .x{width:52px;flex:none}
+#nueva{min-height:70px;height:70px}
+summary{min-height:48px;padding:12px;margin-bottom:8px;border:1px solid var(--bd);border-radius:12px;font-weight:600;cursor:pointer}
+#dFra #lista{max-height:56dvh}
+#dFra details:has(#nueva)[open]~button{margin-top:4px}
+.cab{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.wrap #bsos{width:auto;min-width:92px}
+#tel{width:100%;min-height:48px;padding:0 12px;border:1px solid var(--bd);border-radius:12px;background:var(--bg);color:var(--tx);font:inherit}
+.btn{display:block;text-align:center;text-decoration:none;min-height:48px;padding:13px;border-radius:12px;background:var(--ac);color:#fff;font-weight:600;margin-top:10px}
+.btn.rojo{background:var(--rec)}
+#rapidas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+#rapidas button{margin:0}
+.cat{margin:0 0 8px;text-align:start;font-size:18px}
+#listaCat{max-height:60dvh;overflow:auto;margin-bottom:10px}
+#fab{position:fixed;inset-inline-end:12px;top:50%;transform:translateY(-50%);width:52px;height:52px;min-height:52px;padding:0;margin:0;border-radius:50%;font-size:22px;box-shadow:0 2px 8px rgba(0,0,0,.35);z-index:5}
+#vista{padding-inline-end:64px}
+#aviso{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:10}
+#qr{background:#fff;padding:12px;border-radius:12px;margin-bottom:10px}
+#qr svg{display:block;width:100%;max-width:300px;height:auto;margin:0 auto}
+#qrUrl{word-break:break-all;font-size:14px}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="cab"><h1 data-t="titulo"></h1><button class="rec" id="bsos" onclick="abrirSOS()">🆘 SOS</button></header>
+  <select id="idioma" aria-label="Idioma" onchange="cambiarIdioma()"></select>
+  <button id="vista" dir="auto" onclick="abrir('dTxt')"></button>
+  <button id="mic0" onclick="hablar()">🎤 <span data-t="hablar"></span></button>
+  <button class="sec" onclick="abrir('dTxt')">⌨️ <span data-t="escribir"></span></button>
+  <div class="fila">
+    <button onclick="vozAlta()">🔊 <span data-t="decir"></span></button>
+    <button class="sec" onclick="abrirFrases()">⭐ <span data-t="misFrases"></span></button>
+  </div>
+  <button onclick="traducir()" data-t="traducir"></button>
+</main>
+<button id="fab" onclick="abrirQR()" aria-label="Código QR" style="font-size:16px;font-weight:700">QR</button>
+<div id="aviso" role="status" hidden></div>
+
+<dialog id="dSOS" onclose="parar_alarma()">
+  <h2>🆘 SOS</h2>
+  <button class="rec" id="balarma" onclick="alarma()">📢 <span data-t="alarma"></span></button>
+  <button class="sec" onclick="parar_alarma()">⏹ <span data-t="detener"></span></button>
+  <div id="rapidas"></div>
+  <label for="tel" data-t="contacto"></label>
+  <input id="tel" type="tel" inputmode="tel" oninput="enlaces()">
+  <a class="btn" id="asms">💬 SMS · <span data-t="enviar"></span></a>
+  <a class="btn" id="awa" target="_blank" rel="noopener">WhatsApp · <span data-t="enviar"></span></a>
+  <a class="btn rojo" href="tel:911">📞 911</a>
+  <button class="sec" onclick="cerrar('dSOS')" data-t="cerrar"></button>
+</dialog>
+
+<dialog id="dFra" onclose="detenerVoz()">
+  <h2 data-t="misFrases"></h2>
+  <div id="lista"></div>
+  <details><summary>➕ <span data-t="agregar"></span></summary>
+  <textarea id="nueva" dir="auto" data-p="nueva"></textarea>
+  <button onclick="agregar()" data-t="agregar"></button>
+  <div class="fila">
+    <button class="sec" onclick="guardarCopia()" data-t="guardarCopia"></button>
+    <button class="sec" onclick="$('archivo').click()" data-t="cargarCopia"></button>
+  </div>
+  <input id="archivo" type="file" accept=".json,application/json" hidden onchange="cargarCopia(this)">
+  </details>
+  <button class="sec" onclick="cerrar('dFra')" data-t="cerrar"></button>
+</dialog>
+
+<dialog id="dEdit">
+  <h2>✏️</h2>
+  <textarea id="edTxt" dir="auto"></textarea>
+  <button onclick="guardarEd()" data-t="listo"></button>
+  <button class="sec" onclick="cerrar('dEdit')" data-t="cerrar"></button>
+</dialog>
+
+<dialog id="dQR">
+  <h2>QR</h2>
+  <div id="qr" role="img" aria-label="Código QR"></div>
+  <p id="qrUrl" dir="ltr"></p>
+  <p id="qrEst" role="status"></p>
+  <button onclick="compartir()">🔗 Compartir enlace</button>
+  <button class="sec" onclick="cerrar('dQR')" data-t="cerrar"></button>
+</dialog>
+
+<dialog id="dCat" onclose="detenerVoz()">
+  <h2 id="tCat"></h2>
+  <div id="listaCat"></div>
+  <button class="sec" onclick="cerrar('dCat')" data-t="cerrar"></button>
+</dialog>
+
+<dialog id="dFrase" onclose="detenerVoz()">
+  <div class="res"><h3 id="fNom"></h3><div id="fOr" dir="auto"></div><button class="sec" onclick="decir($('fOr').textContent,actual()[1])">🔊 <span data-t="escuchar"></span></button></div>
+  <div class="res"><h3><span data-t="maya"></span> <span id="fTag"></span></h3><div id="fYua" dir="ltr"></div><button onclick="decir($('fYua').textContent,'es-MX')">🔊 <span data-t="escuchar"></span></button></div>
+  <p id="fEst" role="status"></p>
+  <p data-t="aprox"></p>
+  <button class="sec" onclick="cerrar('dFrase')" data-t="cerrar"></button>
+</dialog>
+
+<dialog id="dTxt" onclose="parar();pintar()">
+  <h2 data-t="frase"></h2>
+  <button id="mic" onclick="alternar()"></button>
+  <textarea id="txt" dir="auto" data-p="placeholder"></textarea>
+  <p id="msg" role="status"></p>
+  <div class="fila">
+    <button class="sec" onclick="borrar()" data-t="borrar"></button>
+    <button class="sec" onclick="copiar()" data-t="copiar"></button>
+  </div>
+  <button onclick="traducir()" data-t="traducir"></button>
+  <button class="sec" onclick="cerrar('dTxt')" data-t="listo"></button>
+</dialog>
+
+<dialog id="dRes" onclose="detenerVoz()">
+  <p id="estado" role="status"></p>
+  <div class="res" id="rOrig"><h3 id="nOrig"></h3><div id="tOrig" dir="auto"></div><button class="sec" onclick="decir($('tOrig').textContent,actual()[1])">🔊 <span data-t="escuchar"></span></button></div>
+  <div class="res"><h3>🇲🇽 <span data-t="espanol"></span></h3><div id="tEs" dir="ltr"></div><button class="sec" onclick="decir($('tEs').textContent,'es-MX')">🔊 <span data-t="escuchar"></span></button></div>
+  <div class="res"><h3 data-t="maya"></h3><div id="tYua" dir="ltr"></div><button onclick="decir($('tYua').textContent||$('mayaIn').value,'es-MX')">🔊 <span data-t="escuchar"></span></button></div>
+  <div id="manual" hidden>
+    <button class="sec" onclick="abrirGoogle()" data-t="abrirG"></button>
+    <textarea id="mayaIn" dir="ltr" data-p="pegaAqui"></textarea>
+    <button class="sec" onclick="pegar()">📋 <span data-t="pegar"></span></button>
+  </div>
+  <p data-t="aprox"></p>
+  <button class="sec" id="bOtros" onclick="abrirOtros()"></button>
+  <button onclick="regresar()">↩ <span data-t="otro"></span></button>
+</dialog>
+
+<dialog id="dOtros" onclose="detenerVoz()">
+  <h2 id="tOtros"></h2>
+  <select id="idDest" aria-label="Idioma" style="margin-bottom:10px" onchange="traducirOtros()"></select>
+  <div class="res"><h3 id="nDest"></h3><div id="tDest" dir="auto"></div><button onclick="decir($('tDest').textContent,IDIOMAS[$('idDest').value][1])">🔊 <span data-t="escuchar"></span></button></div>
+  <p id="eDest" role="status"></p>
+  <button class="sec" onclick="cerrar('dOtros')">↩ <span data-t="cerrar"></span></button>
+</dialog>
+<script>/* qrcode-generator 2.0.4 · MIT · Kazuhiko Arase */
+var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],f={},c=function(t,r){o=function(t){for(var r=new Array(t),e=0;e<t;e+=1){r[e]=new Array(t);for(var n=0;n<t;n+=1)r[e][n]=null}return r}(i=4*e+17),l(0,0),l(i-7,0),l(0,i-7),s(),h(),d(t,r),e>=7&&v(t),null==a&&(a=p(e,n,u)),w(a,r)},l=function(t,r){for(var e=-1;e<=7;e+=1)if(!(t+e<=-1||i<=t+e))for(var n=-1;n<=7;n+=1)r+n<=-1||i<=r+n||(o[t+e][r+n]=0<=e&&e<=6&&(0==n||6==n)||0<=n&&n<=6&&(0==e||6==e)||2<=e&&e<=4&&2<=n&&n<=4)},h=function(){for(var t=8;t<i-8;t+=1)null==o[t][6]&&(o[t][6]=t%2==0);for(var r=8;r<i-8;r+=1)null==o[6][r]&&(o[6][r]=r%2==0)},s=function(){for(var t=B.getPatternPosition(e),r=0;r<t.length;r+=1)for(var n=0;n<t.length;n+=1){var i=t[r],a=t[n];if(null==o[i][a])for(var u=-2;u<=2;u+=1)for(var f=-2;f<=2;f+=1)o[i+u][a+f]=-2==u||2==u||-2==f||2==f||0==u&&0==f}},v=function(t){for(var r=B.getBCHTypeNumber(e),n=0;n<18;n+=1){var a=!t&&1==(r>>n&1);o[Math.floor(n/3)][n%3+i-8-3]=a}for(n=0;n<18;n+=1){a=!t&&1==(r>>n&1);o[n%3+i-8-3][Math.floor(n/3)]=a}},d=function(t,r){for(var e=n<<3|r,a=B.getBCHTypeInfo(e),u=0;u<15;u+=1){var f=!t&&1==(a>>u&1);u<6?o[u][8]=f:u<8?o[u+1][8]=f:o[i-15+u][8]=f}for(u=0;u<15;u+=1){f=!t&&1==(a>>u&1);u<8?o[8][i-u-1]=f:u<9?o[8][15-u-1+1]=f:o[8][15-u-1]=f}o[i-8][8]=!t},w=function(t,r){for(var e=-1,n=i-1,a=7,u=0,f=B.getMaskFunction(r),c=i-1;c>0;c-=2)for(6==c&&(c-=1);;){for(var g=0;g<2;g+=1)if(null==o[n][c-g]){var l=!1;u<t.length&&(l=1==(t[u]>>>a&1)),f(n,c-g)&&(l=!l),o[n][c-g]=l,-1==(a-=1)&&(u+=1,a=7)}if((n+=e)<0||i<=n){n-=e,e=-e;break}}},p=function(t,r,e){for(var n=A.getRSBlocks(t,r),o=b(),i=0;i<e.length;i+=1){var a=e[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var u=0;for(i=0;i<n.length;i+=1)u+=n[i].dataCount;if(o.getLengthInBits()>8*u)throw"code length overflow. ("+o.getLengthInBits()+">"+8*u+")";for(o.getLengthInBits()+4<=8*u&&o.put(0,4);o.getLengthInBits()%8!=0;)o.putBit(!1);for(;!(o.getLengthInBits()>=8*u||(o.put(236,8),o.getLengthInBits()>=8*u));)o.put(17,8);return function(t,r){for(var e=0,n=0,o=0,i=new Array(r.length),a=new Array(r.length),u=0;u<r.length;u+=1){var f=r[u].dataCount,c=r[u].totalCount-f;n=Math.max(n,f),o=Math.max(o,c),i[u]=new Array(f);for(var g=0;g<i[u].length;g+=1)i[u][g]=255&t.getBuffer()[g+e];e+=f;var l=B.getErrorCorrectPolynomial(c),h=k(i[u],l.getLength()-1).mod(l);for(a[u]=new Array(l.getLength()-1),g=0;g<a[u].length;g+=1){var s=g+h.getLength()-a[u].length;a[u][g]=s>=0?h.getAt(s):0}}var v=0;for(g=0;g<r.length;g+=1)v+=r[g].totalCount;var d=new Array(v),w=0;for(g=0;g<n;g+=1)for(u=0;u<r.length;u+=1)g<i[u].length&&(d[w]=i[u][g],w+=1);for(g=0;g<o;g+=1)for(u=0;u<r.length;u+=1)g<a[u].length&&(d[w]=a[u][g],w+=1);return d}(o,n)};f.addData=function(t,r){var e=null;switch(r=r||"Byte"){case"Numeric":e=M(t);break;case"Alphanumeric":e=x(t);break;case"Byte":e=m(t);break;case"Kanji":e=L(t);break;default:throw"mode:"+r}u.push(e),a=null},f.isDark=function(t,r){if(t<0||i<=t||r<0||i<=r)throw t+","+r;return o[t][r]},f.getModuleCount=function(){return i},f.make=function(){if(e<1){for(var t=1;t<40;t++){for(var r=A.getRSBlocks(t,n),o=b(),i=0;i<u.length;i++){var a=u[i];o.put(a.getMode(),4),o.put(a.getLength(),B.getLengthInBits(a.getMode(),t)),a.write(o)}var g=0;for(i=0;i<r.length;i++)g+=r[i].dataCount;if(o.getLengthInBits()<=8*g)break}e=t}c(!1,function(){for(var t=0,r=0,e=0;e<8;e+=1){c(!0,e);var n=B.getLostPoint(f);(0==e||t>n)&&(t=n,r=e)}return r}())},f.createTableTag=function(t,r){t=t||2;var e="";e+='<table style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: "+(r=void 0===r?4*t:r)+"px;",e+='">',e+="<tbody>";for(var n=0;n<f.getModuleCount();n+=1){e+="<tr>";for(var o=0;o<f.getModuleCount();o+=1)e+='<td style="',e+=" border-width: 0px; border-style: none;",e+=" border-collapse: collapse;",e+=" padding: 0px; margin: 0px;",e+=" width: "+t+"px;",e+=" height: "+t+"px;",e+=" background-color: ",e+=f.isDark(n,o)?"#000000":"#ffffff",e+=";",e+='"/>';e+="</tr>"}return e+="</tbody>",e+="</table>"},f.createSvgTag=function(t,r,e,n){var o={};"object"==typeof arguments[0]&&(t=(o=arguments[0]).cellSize,r=o.margin,e=o.alt,n=o.title),t=t||2,r=void 0===r?4*t:r,(e="string"==typeof e?{text:e}:e||{}).text=e.text||null,e.id=e.text?e.id||"qrcode-description":null,(n="string"==typeof n?{text:n}:n||{}).text=n.text||null,n.id=n.text?n.id||"qrcode-title":null;var i,a,u,c,g=f.getModuleCount()*t+2*r,l="";for(c="l"+t+",0 0,"+t+" -"+t+",0 0,-"+t+"z ",l+='<svg version="1.1" xmlns="http://www.w3.org/2000/svg"',l+=o.scalable?"":' width="'+g+'px" height="'+g+'px"',l+=' viewBox="0 0 '+g+" "+g+'" ',l+=' preserveAspectRatio="xMinYMin meet"',l+=n.text||e.text?' role="img" aria-labelledby="'+y([n.id,e.id].join(" ").trim())+'"':"",l+=">",l+=n.text?'<title id="'+y(n.id)+'">'+y(n.text)+"</title>":"",l+=e.text?'<description id="'+y(e.id)+'">'+y(e.text)+"</description>":"",l+='<rect width="100%" height="100%" fill="white" cx="0" cy="0"/>',l+='<path d="',a=0;a<f.getModuleCount();a+=1)for(u=a*t+r,i=0;i<f.getModuleCount();i+=1)f.isDark(a,i)&&(l+="M"+(i*t+r)+","+u+c);return l+='" stroke="transparent" fill="black"/>',l+="</svg>"},f.createDataURL=function(t,r){t=t||2,r=void 0===r?4*t:r;var e=f.getModuleCount()*t+2*r,n=r,o=e-r;return I(e,e,function(r,e){if(n<=r&&r<o&&n<=e&&e<o){var i=Math.floor((r-n)/t),a=Math.floor((e-n)/t);return f.isDark(a,i)?0:1}return 1})},f.createImgTag=function(t,r,e){t=t||2,r=void 0===r?4*t:r;var n=f.getModuleCount()*t+2*r,o="";return o+="<img",o+=' src="',o+=f.createDataURL(t,r),o+='"',o+=' width="',o+=n,o+='"',o+=' height="',o+=n,o+='"',e&&(o+=' alt="',o+=y(e),o+='"'),o+="/>"};var y=function(t){for(var r="",e=0;e<t.length;e+=1){var n=t.charAt(e);switch(n){case"<":r+="&lt;";break;case">":r+="&gt;";break;case"&":r+="&amp;";break;case'"':r+="&quot;";break;default:r+=n}}return r};return f.createASCII=function(t,r){if((t=t||1)<2)return function(t){t=void 0===t?2:t;var r,e,n,o,i,a=1*f.getModuleCount()+2*t,u=t,c=a-t,g={"██":"█","█ ":"▀"," █":"▄","  ":" "},l={"██":"▀","█ ":"▀"," █":" ","  ":" "},h="";for(r=0;r<a;r+=2){for(n=Math.floor((r-u)/1),o=Math.floor((r+1-u)/1),e=0;e<a;e+=1)i="█",u<=e&&e<c&&u<=r&&r<c&&f.isDark(n,Math.floor((e-u)/1))&&(i=" "),u<=e&&e<c&&u<=r+1&&r+1<c&&f.isDark(o,Math.floor((e-u)/1))?i+=" ":i+="█",h+=t<1&&r+1>=c?l[i]:g[i];h+="\n"}return a%2&&t>0?h.substring(0,h.length-a-1)+Array(a+1).join("▀"):h.substring(0,h.length-1)}(r);t-=1,r=void 0===r?2*t:r;var e,n,o,i,a=f.getModuleCount()*t+2*r,u=r,c=a-r,g=Array(t+1).join("██"),l=Array(t+1).join("  "),h="",s="";for(e=0;e<a;e+=1){for(o=Math.floor((e-u)/t),s="",n=0;n<a;n+=1)i=1,u<=n&&n<c&&u<=e&&e<c&&f.isDark(o,Math.floor((n-u)/t))&&(i=0),s+=i?g:l;for(o=0;o<t;o+=1)h+=s+"\n"}return h.substring(0,h.length-1)},f.renderTo2dContext=function(t,r){r=r||2;for(var e=f.getModuleCount(),n=0;n<e;n++)for(var o=0;o<e;o++)t.fillStyle=f.isDark(n,o)?"black":"white",t.fillRect(o*r,n*r,r,r)},f};t.stringToBytes=(t.stringToBytesFuncs={default:function(t){for(var r=[],e=0;e<t.length;e+=1){var n=t.charCodeAt(e);r.push(255&n)}return r}}).default,t.createStringToBytes=function(t,r){var e=function(){for(var e=S(t),n=function(){var t=e.read();if(-1==t)throw"eof";return t},o=0,i={};;){var a=e.read();if(-1==a)break;var u=n(),f=n()<<8|n();i[String.fromCharCode(a<<8|u)]=f,o+=1}if(o!=r)throw o+" != "+r;return i}(),n="?".charCodeAt(0);return function(t){for(var r=[],o=0;o<t.length;o+=1){var i=t.charCodeAt(o);if(i<128)r.push(i);else{var a=e[t.charAt(o)];"number"==typeof a?(255&a)==a?r.push(a):(r.push(a>>>8),r.push(255&a)):r.push(n)}}return r}};var r,e,n,o,i,a=1,u=2,f=4,c=8,g={L:1,M:0,Q:3,H:2},l=0,h=1,s=2,v=3,d=4,w=5,p=6,y=7,B=(r=[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],e=1335,n=7973,i=function(t){for(var r=0;0!=t;)r+=1,t>>>=1;return r},(o={}).getBCHTypeInfo=function(t){for(var r=t<<10;i(r)-i(e)>=0;)r^=e<<i(r)-i(e);return 21522^(t<<10|r)},o.getBCHTypeNumber=function(t){for(var r=t<<12;i(r)-i(n)>=0;)r^=n<<i(r)-i(n);return t<<12|r},o.getPatternPosition=function(t){return r[t-1]},o.getMaskFunction=function(t){switch(t){case l:return function(t,r){return(t+r)%2==0};case h:return function(t,r){return t%2==0};case s:return function(t,r){return r%3==0};case v:return function(t,r){return(t+r)%3==0};case d:return function(t,r){return(Math.floor(t/2)+Math.floor(r/3))%2==0};case w:return function(t,r){return t*r%2+t*r%3==0};case p:return function(t,r){return(t*r%2+t*r%3)%2==0};case y:return function(t,r){return(t*r%3+(t+r)%2)%2==0};default:throw"bad maskPattern:"+t}},o.getErrorCorrectPolynomial=function(t){for(var r=k([1],0),e=0;e<t;e+=1)r=r.multiply(k([1,C.gexp(e)],0));return r},o.getLengthInBits=function(t,r){if(1<=r&&r<10)switch(t){case a:return 10;case u:return 9;case f:case c:return 8;default:throw"mode:"+t}else if(r<27)switch(t){case a:return 12;case u:return 11;case f:return 16;case c:return 10;default:throw"mode:"+t}else{if(!(r<41))throw"type:"+r;switch(t){case a:return 14;case u:return 13;case f:return 16;case c:return 12;default:throw"mode:"+t}}},o.getLostPoint=function(t){for(var r=t.getModuleCount(),e=0,n=0;n<r;n+=1)for(var o=0;o<r;o+=1){for(var i=0,a=t.isDark(n,o),u=-1;u<=1;u+=1)if(!(n+u<0||r<=n+u))for(var f=-1;f<=1;f+=1)o+f<0||r<=o+f||0==u&&0==f||a==t.isDark(n+u,o+f)&&(i+=1);i>5&&(e+=3+i-5)}for(n=0;n<r-1;n+=1)for(o=0;o<r-1;o+=1){var c=0;t.isDark(n,o)&&(c+=1),t.isDark(n+1,o)&&(c+=1),t.isDark(n,o+1)&&(c+=1),t.isDark(n+1,o+1)&&(c+=1),0!=c&&4!=c||(e+=3)}for(n=0;n<r;n+=1)for(o=0;o<r-6;o+=1)t.isDark(n,o)&&!t.isDark(n,o+1)&&t.isDark(n,o+2)&&t.isDark(n,o+3)&&t.isDark(n,o+4)&&!t.isDark(n,o+5)&&t.isDark(n,o+6)&&(e+=40);for(o=0;o<r;o+=1)for(n=0;n<r-6;n+=1)t.isDark(n,o)&&!t.isDark(n+1,o)&&t.isDark(n+2,o)&&t.isDark(n+3,o)&&t.isDark(n+4,o)&&!t.isDark(n+5,o)&&t.isDark(n+6,o)&&(e+=40);var g=0;for(o=0;o<r;o+=1)for(n=0;n<r;n+=1)t.isDark(n,o)&&(g+=1);return e+=Math.abs(100*g/r/r-50)/5*10},o),C=function(){for(var t=new Array(256),r=new Array(256),e=0;e<8;e+=1)t[e]=1<<e;for(e=8;e<256;e+=1)t[e]=t[e-4]^t[e-5]^t[e-6]^t[e-8];for(e=0;e<255;e+=1)r[t[e]]=e;var n={glog:function(t){if(t<1)throw"glog("+t+")";return r[t]},gexp:function(r){for(;r<0;)r+=255;for(;r>=256;)r-=255;return t[r]}};return n}();function k(t,r){if(void 0===t.length)throw t.length+"/"+r;var e=function(){for(var e=0;e<t.length&&0==t[e];)e+=1;for(var n=new Array(t.length-e+r),o=0;o<t.length-e;o+=1)n[o]=t[o+e];return n}(),n={getAt:function(t){return e[t]},getLength:function(){return e.length},multiply:function(t){for(var r=new Array(n.getLength()+t.getLength()-1),e=0;e<n.getLength();e+=1)for(var o=0;o<t.getLength();o+=1)r[e+o]^=C.gexp(C.glog(n.getAt(e))+C.glog(t.getAt(o)));return k(r,0)},mod:function(t){if(n.getLength()-t.getLength()<0)return n;for(var r=C.glog(n.getAt(0))-C.glog(t.getAt(0)),e=new Array(n.getLength()),o=0;o<n.getLength();o+=1)e[o]=n.getAt(o);for(o=0;o<t.getLength();o+=1)e[o]^=C.gexp(C.glog(t.getAt(o))+r);return k(e,0).mod(t)}};return n}var A=function(){var t=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12,7,37,13],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],r=function(t,r){var e={};return e.totalCount=t,e.dataCount=r,e},e={};return e.getRSBlocks=function(e,n){var o=function(r,e){switch(e){case g.L:return t[4*(r-1)+0];case g.M:return t[4*(r-1)+1];case g.Q:return t[4*(r-1)+2];case g.H:return t[4*(r-1)+3];default:return}}(e,n);if(void 0===o)throw"bad rs block @ typeNumber:"+e+"/errorCorrectionLevel:"+n;for(var i=o.length/3,a=[],u=0;u<i;u+=1)for(var f=o[3*u+0],c=o[3*u+1],l=o[3*u+2],h=0;h<f;h+=1)a.push(r(c,l));return a},e}(),b=function(){var t=[],r=0,e={getBuffer:function(){return t},getAt:function(r){var e=Math.floor(r/8);return 1==(t[e]>>>7-r%8&1)},put:function(t,r){for(var n=0;n<r;n+=1)e.putBit(1==(t>>>r-n-1&1))},getLengthInBits:function(){return r},putBit:function(e){var n=Math.floor(r/8);t.length<=n&&t.push(0),e&&(t[n]|=128>>>r%8),r+=1}};return e},M=function(t){var r=a,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+2<r.length;)t.put(o(r.substring(n,n+3)),10),n+=3;n<r.length&&(r.length-n==1?t.put(o(r.substring(n,n+1)),4):r.length-n==2&&t.put(o(r.substring(n,n+2)),7))}},o=function(t){for(var r=0,e=0;e<t.length;e+=1)r=10*r+i(t.charAt(e));return r},i=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);throw"illegal char :"+t};return n},x=function(t){var r=u,e=t,n={getMode:function(){return r},getLength:function(t){return e.length},write:function(t){for(var r=e,n=0;n+1<r.length;)t.put(45*o(r.charAt(n))+o(r.charAt(n+1)),11),n+=2;n<r.length&&t.put(o(r.charAt(n)),6)}},o=function(t){if("0"<=t&&t<="9")return t.charCodeAt(0)-"0".charCodeAt(0);if("A"<=t&&t<="Z")return t.charCodeAt(0)-"A".charCodeAt(0)+10;switch(t){case" ":return 36;case"$":return 37;case"%":return 38;case"*":return 39;case"+":return 40;case"-":return 41;case".":return 42;case"/":return 43;case":":return 44;default:throw"illegal char :"+t}};return n},m=function(r){var e=f,n=t.stringToBytes(r),o={getMode:function(){return e},getLength:function(t){return n.length},write:function(t){for(var r=0;r<n.length;r+=1)t.put(n[r],8)}};return o},L=function(r){var e=c,n=t.stringToBytesFuncs.SJIS;if(!n)throw"sjis not supported.";!function(){var t=n("友");if(2!=t.length||38726!=(t[0]<<8|t[1]))throw"sjis not supported."}();var o=n(r),i={getMode:function(){return e},getLength:function(t){return~~(o.length/2)},write:function(t){for(var r=o,e=0;e+1<r.length;){var n=(255&r[e])<<8|255&r[e+1];if(33088<=n&&n<=40956)n-=33088;else{if(!(57408<=n&&n<=60351))throw"illegal char at "+(e+1)+"/"+n;n-=49472}n=192*(n>>>8&255)+(255&n),t.put(n,13),e+=2}if(e<r.length)throw"illegal char at "+(e+1)}};return i},D=function(){var t=[],r={writeByte:function(r){t.push(255&r)},writeShort:function(t){r.writeByte(t),r.writeByte(t>>>8)},writeBytes:function(t,e,n){e=e||0,n=n||t.length;for(var o=0;o<n;o+=1)r.writeByte(t[o+e])},writeString:function(t){for(var e=0;e<t.length;e+=1)r.writeByte(t.charCodeAt(e))},toByteArray:function(){return t},toString:function(){var r="";r+="[";for(var e=0;e<t.length;e+=1)e>0&&(r+=","),r+=t[e];return r+="]"}};return r},S=function(t){var r=t,e=0,n=0,o=0,i={read:function(){for(;o<8;){if(e>=r.length){if(0==o)return-1;throw"unexpected end of file./"+o}var t=r.charAt(e);if(e+=1,"="==t)return o=0,-1;t.match(/^\s$/)||(n=n<<6|a(t.charCodeAt(0)),o+=6)}var i=n>>>o-8&255;return o-=8,i}},a=function(t){if(65<=t&&t<=90)return t-65;if(97<=t&&t<=122)return t-97+26;if(48<=t&&t<=57)return t-48+52;if(43==t)return 62;if(47==t)return 63;throw"c:"+t};return i},I=function(t,r,e){for(var n=function(t,r){var e=t,n=r,o=new Array(t*r),i={setPixel:function(t,r,n){o[r*e+t]=n},write:function(t){t.writeString("GIF87a"),t.writeShort(e),t.writeShort(n),t.writeByte(128),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(0),t.writeByte(255),t.writeByte(255),t.writeByte(255),t.writeString(","),t.writeShort(0),t.writeShort(0),t.writeShort(e),t.writeShort(n),t.writeByte(0);var r=a(2);t.writeByte(2);for(var o=0;r.length-o>255;)t.writeByte(255),t.writeBytes(r,o,255),o+=255;t.writeByte(r.length-o),t.writeBytes(r,o,r.length-o),t.writeByte(0),t.writeString(";")}},a=function(t){for(var r=1<<t,e=1+(1<<t),n=t+1,i=u(),a=0;a<r;a+=1)i.add(String.fromCharCode(a));i.add(String.fromCharCode(r)),i.add(String.fromCharCode(e));var f,c,g,l=D(),h=(f=l,c=0,g=0,{write:function(t,r){if(t>>>r!=0)throw"length over";for(;c+r>=8;)f.writeByte(255&(t<<c|g)),r-=8-c,t>>>=8-c,g=0,c=0;g|=t<<c,c+=r},flush:function(){c>0&&f.writeByte(g)}});h.write(r,n);var s=0,v=String.fromCharCode(o[s]);for(s+=1;s<o.length;){var d=String.fromCharCode(o[s]);s+=1,i.contains(v+d)?v+=d:(h.write(i.indexOf(v),n),i.size()<4095&&(i.size()==1<<n&&(n+=1),i.add(v+d)),v=d)}return h.write(i.indexOf(v),n),h.write(e,n),h.flush(),l.toByteArray()},u=function(){var t={},r=0,e={add:function(n){if(e.contains(n))throw"dup key:"+n;t[n]=r,r+=1},size:function(){return r},indexOf:function(r){return t[r]},contains:function(r){return void 0!==t[r]}};return e};return i}(t,r),o=0;o<r;o+=1)for(var i=0;i<t;i+=1)n.setPixel(i,o,e(i,o));var a=D();n.write(a);for(var u=function(){var t=0,r=0,e=0,n="",o={},i=function(t){n+=String.fromCharCode(a(63&t))},a=function(t){if(t<0);else{if(t<26)return 65+t;if(t<52)return t-26+97;if(t<62)return t-52+48;if(62==t)return 43;if(63==t)return 47}throw"n:"+t};return o.writeByte=function(n){for(t=t<<8|255&n,r+=8,e+=1;r>=6;)i(t>>>r-6),r-=6},o.flush=function(){if(r>0&&(i(t<<6-r),t=0,r=0),e%3!=0)for(var o=3-e%3,a=0;a<o;a+=1)n+="="},o.toString=function(){return n},o}(),f=a.toByteArray(),c=0;c<f.length;c+=1)u.writeByte(f[c]);return u.flush(),"data:image/gif;base64,"+u};return t}();qrcode.stringToBytesFuncs["UTF-8"]=function(t){return function(t){for(var r=[],e=0;e<t.length;e++){var n=t.charCodeAt(e);n<128?r.push(n):n<2048?r.push(192|n>>6,128|63&n):n<55296||n>=57344?r.push(224|n>>12,128|n>>6&63,128|63&n):(e++,n=65536+((1023&n)<<10|1023&t.charCodeAt(e)),r.push(240|n>>18,128|n>>12&63,128|n>>6&63,128|63&n))}return r}(t)},function(t){"function"==typeof define&&define.amd?define([],t):"object"==typeof exports&&(module.exports=t())}(function(){return qrcode});
+</script>
+<script>
+var IDIOMAS=[["es", "es-MX", "🇲🇽", "Español", "Español"], ["en", "en-US", "🇺🇸", "Inglés", "English"], ["zh-CN", "zh-CN", "🇨🇳", "Chino", "中文"], ["hi", "hi-IN", "🇮🇳", "Hindi", "हिन्दी"], ["fr", "fr-FR", "🇫🇷", "Francés", "Français"], ["ar", "ar-SA", "🇸🇦", "Árabe", "العربية"], ["bn", "bn-BD", "🇧🇩", "Bengalí", "বাংলা"], ["pt", "pt-BR", "🇧🇷", "Portugués", "Português"], ["ru", "ru-RU", "🇷🇺", "Ruso", "Русский"], ["ur", "ur-PK", "🇵🇰", "Urdu", "اردو"], ["id", "id-ID", "🇮🇩", "Indonesio", "Bahasa Indonesia"], ["de", "de-DE", "🇩🇪", "Alemán", "Deutsch"], ["ja", "ja-JP", "🇯🇵", "Japonés", "日本語"], ["ko", "ko-KR", "🇰🇷", "Coreano", "한국어"], ["it", "it-IT", "🇮🇹", "Italiano", "Italiano"], ["tr", "tr-TR", "🇹🇷", "Turco", "Türkçe"], ["nl", "nl-NL", "🇳🇱", "Neerlandés", "Nederlands"], ["pl", "pl-PL", "🇵🇱", "Polaco", "Polski"]];
+var T={"es": {"titulo": "Traductor a maya", "vacio": "Toca Hablar o Escribir para empezar", "hablar": "Hablar", "escribir": "Escribir", "detener": "Detener", "frase": "Tu frase", "placeholder": "Habla o escribe aquí", "borrar": "Borrar", "copiar": "Copiar", "traducir": "Traducir a maya", "listo": "Listo", "cerrar": "Cerrar", "escuchar": "Escuchar", "maya": "Maya", "espanol": "Español", "escuchando": "Escuchando…", "traduciendo": "Traduciendo…", "primero": "Primero di o escribe una frase.", "permiso": "Permite el micrófono para dictar.", "nodictado": "El dictado no está disponible. Escribe el texto.", "fallo": "No se pudo traducir aquí. Ábrelo en Google Translate y pega el resultado.", "abrirG": "Abrir Google Translate", "pegar": "Pegar", "pegaAqui": "Pega aquí la traducción en maya", "copiado": "Copiado", "aprox": "Pronunciación en maya aproximada.", "otro": "Regresar para traducir otro idioma", "decir": "Decir en voz alta", "misFrases": "Mis frases", "agregar": "Agregar frase", "nueva": "Escribe una frase nueva", "guardarCopia": "Guardar copia", "cargarCopia": "Cargar copia", "base": ["No puedo hablar, pero puedo escribir.", "Necesito ayuda, por favor.", "Por favor, llamen a mi familia."], "alarma": "Sonar alarma", "enviar": "Enviar mensaje", "contacto": "Teléfono de confianza", "auxilio": "¡Auxilio! No puedo hablar. Necesito ayuda."}, "en": {"titulo": "Maya translator", "vacio": "Tap Speak or Type to start", "hablar": "Speak", "escribir": "Type", "detener": "Stop", "frase": "Your phrase", "placeholder": "Speak or type here", "borrar": "Clear", "copiar": "Copy", "traducir": "Translate to Maya", "listo": "Done", "cerrar": "Close", "escuchar": "Listen", "maya": "Maya", "espanol": "Spanish", "escuchando": "Listening…", "traduciendo": "Translating…", "primero": "First say or type a phrase.", "permiso": "Allow the microphone to dictate.", "nodictado": "Dictation is not available. Type your text.", "fallo": "Couldn't translate here. Open Google Translate and paste the result.", "abrirG": "Open Google Translate", "pegar": "Paste", "pegaAqui": "Paste the Maya translation here", "copiado": "Copied", "aprox": "Maya pronunciation is approximate.", "otro": "Go back to translate another language", "decir": "Say it aloud", "misFrases": "My phrases", "agregar": "Add phrase", "nueva": "Type a new phrase", "guardarCopia": "Save backup", "cargarCopia": "Load backup", "base": ["I can't speak, but I can write.", "I need help, please.", "Please call my family."], "alarma": "Sound alarm", "enviar": "Send message", "contacto": "Trusted phone number", "auxilio": "Help! I can't speak. I need help."}, "zh-CN": {"titulo": "玛雅语翻译", "vacio": "点击“说话”或“输入”开始", "hablar": "说话", "escribir": "输入", "detener": "停止", "frase": "你的句子", "placeholder": "在此说话或输入", "borrar": "清除", "copiar": "复制", "traducir": "翻译成玛雅语", "listo": "完成", "cerrar": "关闭", "escuchar": "收听", "maya": "玛雅语", "espanol": "西班牙语", "escuchando": "正在聆听…", "traduciendo": "正在翻译…", "primero": "请先说出或输入一句话。", "permiso": "请允许使用麦克风。", "nodictado": "无法使用语音输入，请打字。", "fallo": "无法在此翻译。请打开 Google 翻译并粘贴结果。", "abrirG": "打开 Google 翻译", "pegar": "粘贴", "pegaAqui": "在此粘贴玛雅语译文", "copiado": "已复制", "aprox": "玛雅语发音仅为近似。", "otro": "返回翻译其他语言", "decir": "大声说出", "misFrases": "我的常用语", "agregar": "添加", "nueva": "输入新句子", "guardarCopia": "保存备份", "cargarCopia": "载入备份", "base": ["我不能说话，但可以写字。", "请帮帮我。", "请联系我的家人。"], "alarma": "响警报", "enviar": "发送消息", "contacto": "信任的联系电话", "auxilio": "救命！我不能说话，我需要帮助。"}, "hi": {"titulo": "माया अनुवादक", "vacio": "शुरू करने के लिए बोलें या लिखें दबाएँ", "hablar": "बोलें", "escribir": "लिखें", "detener": "रोकें", "frase": "आपका वाक्य", "placeholder": "यहाँ बोलें या लिखें", "borrar": "मिटाएँ", "copiar": "कॉपी करें", "traducir": "माया में अनुवाद करें", "listo": "हो गया", "cerrar": "बंद करें", "escuchar": "सुनें", "maya": "माया", "espanol": "स्पेनिश", "escuchando": "सुन रहा है…", "traduciendo": "अनुवाद हो रहा है…", "primero": "पहले कोई वाक्य बोलें या लिखें।", "permiso": "बोलने के लिए माइक्रोफ़ोन की अनुमति दें।", "nodictado": "बोलकर लिखना उपलब्ध नहीं है। टाइप करें।", "fallo": "यहाँ अनुवाद नहीं हो सका। Google Translate खोलें और परिणाम चिपकाएँ।", "abrirG": "Google Translate खोलें", "pegar": "चिपकाएँ", "pegaAqui": "माया अनुवाद यहाँ चिपकाएँ", "copiado": "कॉपी हो गया", "aprox": "माया उच्चारण अनुमानित है।", "otro": "दूसरी भाषा का अनुवाद करने के लिए वापस जाएँ", "decir": "ज़ोर से बोलें", "misFrases": "मेरे वाक्य", "agregar": "वाक्य जोड़ें", "nueva": "नया वाक्य लिखें", "guardarCopia": "बैकअप सहेजें", "cargarCopia": "बैकअप खोलें", "base": ["मैं बोल नहीं सकता, पर लिख सकता हूँ।", "कृपया मेरी मदद करें।", "कृपया मेरे परिवार को फ़ोन करें।"], "alarma": "अलार्म बजाएँ", "enviar": "संदेश भेजें", "contacto": "भरोसेमंद फ़ोन नंबर", "auxilio": "बचाओ! मैं बोल नहीं सकता। मुझे मदद चाहिए।"}, "fr": {"titulo": "Traducteur maya", "vacio": "Touchez Parler ou Écrire pour commencer", "hablar": "Parler", "escribir": "Écrire", "detener": "Arrêter", "frase": "Votre phrase", "placeholder": "Parlez ou écrivez ici", "borrar": "Effacer", "copiar": "Copier", "traducir": "Traduire en maya", "listo": "Terminé", "cerrar": "Fermer", "escuchar": "Écouter", "maya": "Maya", "espanol": "Espagnol", "escuchando": "Écoute en cours…", "traduciendo": "Traduction en cours…", "primero": "Dites ou écrivez d'abord une phrase.", "permiso": "Autorisez le micro pour dicter.", "nodictado": "La dictée n'est pas disponible. Écrivez le texte.", "fallo": "Traduction impossible ici. Ouvrez Google Traduction et collez le résultat.", "abrirG": "Ouvrir Google Traduction", "pegar": "Coller", "pegaAqui": "Collez ici la traduction en maya", "copiado": "Copié", "aprox": "Prononciation maya approximative.", "otro": "Revenir pour traduire une autre langue", "decir": "Dire à voix haute", "misFrases": "Mes phrases", "agregar": "Ajouter", "nueva": "Écrivez une nouvelle phrase", "guardarCopia": "Sauvegarder", "cargarCopia": "Restaurer", "base": ["Je ne peux pas parler, mais je peux écrire.", "J'ai besoin d'aide, s'il vous plaît.", "Appelez ma famille, s'il vous plaît."], "alarma": "Déclencher l'alarme", "enviar": "Envoyer un message", "contacto": "Numéro de confiance", "auxilio": "Au secours ! Je ne peux pas parler. J'ai besoin d'aide."}, "ar": {"titulo": "مترجم المايا", "vacio": "اضغط تحدّث أو اكتب للبدء", "hablar": "تحدّث", "escribir": "اكتب", "detener": "إيقاف", "frase": "عبارتك", "placeholder": "تحدّث أو اكتب هنا", "borrar": "مسح", "copiar": "نسخ", "traducir": "ترجم إلى المايا", "listo": "تم", "cerrar": "إغلاق", "escuchar": "استمع", "maya": "المايا", "espanol": "الإسبانية", "escuchando": "جارٍ الاستماع…", "traduciendo": "جارٍ الترجمة…", "primero": "قل أو اكتب عبارة أولاً.", "permiso": "اسمح باستخدام الميكروفون للإملاء.", "nodictado": "الإملاء غير متاح. اكتب النص.", "fallo": "تعذّرت الترجمة هنا. افتح ترجمة Google والصق النتيجة.", "abrirG": "فتح ترجمة Google", "pegar": "لصق", "pegaAqui": "الصق ترجمة المايا هنا", "copiado": "تم النسخ", "aprox": "نطق المايا تقريبي.", "otro": "العودة لترجمة لغة أخرى", "decir": "انطق بصوت عالٍ", "misFrases": "عباراتي", "agregar": "أضف عبارة", "nueva": "اكتب عبارة جديدة", "guardarCopia": "حفظ نسخة", "cargarCopia": "تحميل نسخة", "base": ["لا أستطيع الكلام، لكن أستطيع الكتابة.", "أحتاج إلى مساعدة من فضلكم.", "من فضلكم اتصلوا بعائلتي."], "alarma": "تشغيل الإنذار", "enviar": "إرسال رسالة", "contacto": "رقم شخص موثوق", "auxilio": "النجدة! لا أستطيع الكلام. أحتاج إلى مساعدة."}, "bn": {"titulo": "মায়া অনুবাদক", "vacio": "শুরু করতে বলুন বা লিখুন চাপুন", "hablar": "বলুন", "escribir": "লিখুন", "detener": "থামুন", "frase": "আপনার বাক্য", "placeholder": "এখানে বলুন বা লিখুন", "borrar": "মুছুন", "copiar": "কপি করুন", "traducir": "মায়া ভাষায় অনুবাদ করুন", "listo": "হয়ে গেছে", "cerrar": "বন্ধ করুন", "escuchar": "শুনুন", "maya": "মায়া", "espanol": "স্প্যানিশ", "escuchando": "শুনছি…", "traduciendo": "অনুবাদ হচ্ছে…", "primero": "আগে একটি বাক্য বলুন বা লিখুন।", "permiso": "বলার জন্য মাইক্রোফোনের অনুমতি দিন।", "nodictado": "ভয়েস টাইপিং নেই। লিখে দিন।", "fallo": "এখানে অনুবাদ করা গেল না। Google Translate খুলে ফলাফল পেস্ট করুন।", "abrirG": "Google Translate খুলুন", "pegar": "পেস্ট করুন", "pegaAqui": "মায়া অনুবাদ এখানে পেস্ট করুন", "copiado": "কপি হয়েছে", "aprox": "মায়া উচ্চারণ আনুমানিক।", "otro": "অন্য ভাষা অনুবাদ করতে ফিরে যান", "decir": "জোরে বলুন", "misFrases": "আমার বাক্য", "agregar": "বাক্য যোগ করুন", "nueva": "নতুন বাক্য লিখুন", "guardarCopia": "ব্যাকআপ রাখুন", "cargarCopia": "ব্যাকআপ আনুন", "base": ["আমি কথা বলতে পারি না, তবে লিখতে পারি।", "দয়া করে আমাকে সাহায্য করুন।", "দয়া করে আমার পরিবারকে ফোন করুন।"], "alarma": "অ্যালার্ম বাজান", "enviar": "বার্তা পাঠান", "contacto": "বিশ্বস্ত ফোন নম্বর", "auxilio": "বাঁচান! আমি কথা বলতে পারি না। আমার সাহায্য দরকার।"}, "pt": {"titulo": "Tradutor para maia", "vacio": "Toque em Falar ou Escrever para começar", "hablar": "Falar", "escribir": "Escrever", "detener": "Parar", "frase": "Sua frase", "placeholder": "Fale ou escreva aqui", "borrar": "Apagar", "copiar": "Copiar", "traducir": "Traduzir para maia", "listo": "Pronto", "cerrar": "Fechar", "escuchar": "Ouvir", "maya": "Maia", "espanol": "Espanhol", "escuchando": "Ouvindo…", "traduciendo": "Traduzindo…", "primero": "Primeiro diga ou escreva uma frase.", "permiso": "Permita o microfone para ditar.", "nodictado": "O ditado não está disponível. Escreva o texto.", "fallo": "Não foi possível traduzir aqui. Abra o Google Tradutor e cole o resultado.", "abrirG": "Abrir Google Tradutor", "pegar": "Colar", "pegaAqui": "Cole aqui a tradução em maia", "copiado": "Copiado", "aprox": "Pronúncia maia aproximada.", "otro": "Voltar para traduzir outro idioma", "decir": "Dizer em voz alta", "misFrases": "Minhas frases", "agregar": "Adicionar", "nueva": "Escreva uma frase nova", "guardarCopia": "Salvar cópia", "cargarCopia": "Carregar cópia", "base": ["Não posso falar, mas posso escrever.", "Preciso de ajuda, por favor.", "Por favor, liguem para minha família."], "alarma": "Tocar alarme", "enviar": "Enviar mensagem", "contacto": "Telefone de confiança", "auxilio": "Socorro! Não posso falar. Preciso de ajuda."}, "ru": {"titulo": "Переводчик на майя", "vacio": "Нажмите «Говорить» или «Писать»", "hablar": "Говорить", "escribir": "Писать", "detener": "Стоп", "frase": "Ваша фраза", "placeholder": "Говорите или пишите здесь", "borrar": "Очистить", "copiar": "Копировать", "traducir": "Перевести на майя", "listo": "Готово", "cerrar": "Закрыть", "escuchar": "Слушать", "maya": "Майя", "espanol": "Испанский", "escuchando": "Слушаю…", "traduciendo": "Перевожу…", "primero": "Сначала скажите или напишите фразу.", "permiso": "Разрешите доступ к микрофону.", "nodictado": "Диктовка недоступна. Напишите текст.", "fallo": "Не удалось перевести. Откройте Google Переводчик и вставьте результат.", "abrirG": "Открыть Google Переводчик", "pegar": "Вставить", "pegaAqui": "Вставьте сюда перевод на майя", "copiado": "Скопировано", "aprox": "Произношение майя приблизительное.", "otro": "Назад: перевести с другого языка", "decir": "Сказать вслух", "misFrases": "Мои фразы", "agregar": "Добавить", "nueva": "Напишите новую фразу", "guardarCopia": "Сохранить копию", "cargarCopia": "Загрузить копию", "base": ["Я не могу говорить, но могу писать.", "Помогите мне, пожалуйста.", "Пожалуйста, позвоните моей семье."], "alarma": "Включить сирену", "enviar": "Отправить сообщение", "contacto": "Телефон доверенного лица", "auxilio": "Помогите! Я не могу говорить. Мне нужна помощь."}, "ur": {"titulo": "مایا مترجم", "vacio": "شروع کرنے کے لیے بولیں یا لکھیں دبائیں", "hablar": "بولیں", "escribir": "لکھیں", "detener": "روکیں", "frase": "آپ کا جملہ", "placeholder": "یہاں بولیں یا لکھیں", "borrar": "صاف کریں", "copiar": "کاپی کریں", "traducir": "مایا میں ترجمہ کریں", "listo": "ہو گیا", "cerrar": "بند کریں", "escuchar": "سنیں", "maya": "مایا", "espanol": "ہسپانوی", "escuchando": "سن رہا ہے…", "traduciendo": "ترجمہ ہو رہا ہے…", "primero": "پہلے کوئی جملہ بولیں یا لکھیں۔", "permiso": "بولنے کے لیے مائیکروفون کی اجازت دیں۔", "nodictado": "بول کر لکھنا دستیاب نہیں۔ متن لکھیں۔", "fallo": "یہاں ترجمہ نہ ہو سکا۔ Google Translate کھولیں اور نتیجہ پیسٹ کریں۔", "abrirG": "Google Translate کھولیں", "pegar": "پیسٹ کریں", "pegaAqui": "مایا ترجمہ یہاں پیسٹ کریں", "copiado": "کاپی ہو گیا", "aprox": "مایا تلفظ تقریبی ہے۔", "otro": "دوسری زبان کا ترجمہ کرنے کے لیے واپس جائیں", "decir": "بلند آواز میں بولیں", "misFrases": "میرے جملے", "agregar": "جملہ شامل کریں", "nueva": "نیا جملہ لکھیں", "guardarCopia": "بیک اپ محفوظ کریں", "cargarCopia": "بیک اپ کھولیں", "base": ["میں بول نہیں سکتا، مگر لکھ سکتا ہوں۔", "براہِ کرم میری مدد کریں۔", "براہِ کرم میرے گھر والوں کو فون کریں۔"], "alarma": "الارم بجائیں", "enviar": "پیغام بھیجیں", "contacto": "بھروسے کا فون نمبر", "auxilio": "بچاؤ! میں بول نہیں سکتا۔ مجھے مدد چاہیے۔"}, "id": {"titulo": "Penerjemah Maya", "vacio": "Ketuk Bicara atau Ketik untuk mulai", "hablar": "Bicara", "escribir": "Ketik", "detener": "Berhenti", "frase": "Kalimat Anda", "placeholder": "Bicara atau ketik di sini", "borrar": "Hapus", "copiar": "Salin", "traducir": "Terjemahkan ke Maya", "listo": "Selesai", "cerrar": "Tutup", "escuchar": "Dengarkan", "maya": "Maya", "espanol": "Spanyol", "escuchando": "Mendengarkan…", "traduciendo": "Menerjemahkan…", "primero": "Ucapkan atau ketik kalimat dulu.", "permiso": "Izinkan mikrofon untuk mendikte.", "nodictado": "Dikte tidak tersedia. Ketik teksnya.", "fallo": "Gagal menerjemahkan di sini. Buka Google Terjemahan dan tempel hasilnya.", "abrirG": "Buka Google Terjemahan", "pegar": "Tempel", "pegaAqui": "Tempel terjemahan Maya di sini", "copiado": "Disalin", "aprox": "Pelafalan Maya hanya perkiraan.", "otro": "Kembali untuk menerjemahkan bahasa lain", "decir": "Ucapkan keras", "misFrases": "Frasa saya", "agregar": "Tambah frasa", "nueva": "Ketik frasa baru", "guardarCopia": "Simpan cadangan", "cargarCopia": "Muat cadangan", "base": ["Saya tidak bisa bicara, tetapi bisa menulis.", "Saya perlu bantuan.", "Tolong hubungi keluarga saya."], "alarma": "Bunyikan alarm", "enviar": "Kirim pesan", "contacto": "Nomor tepercaya", "auxilio": "Tolong! Saya tidak bisa bicara. Saya butuh bantuan."}, "de": {"titulo": "Maya-Übersetzer", "vacio": "Tippe auf Sprechen oder Schreiben", "hablar": "Sprechen", "escribir": "Schreiben", "detener": "Stopp", "frase": "Dein Satz", "placeholder": "Hier sprechen oder schreiben", "borrar": "Löschen", "copiar": "Kopieren", "traducir": "Ins Maya übersetzen", "listo": "Fertig", "cerrar": "Schließen", "escuchar": "Anhören", "maya": "Maya", "espanol": "Spanisch", "escuchando": "Ich höre zu…", "traduciendo": "Übersetzung läuft…", "primero": "Sprich oder schreibe zuerst einen Satz.", "permiso": "Erlaube das Mikrofon zum Diktieren.", "nodictado": "Diktat nicht verfügbar. Schreibe den Text.", "fallo": "Übersetzung hier nicht möglich. Öffne Google Übersetzer und füge das Ergebnis ein.", "abrirG": "Google Übersetzer öffnen", "pegar": "Einfügen", "pegaAqui": "Maya-Übersetzung hier einfügen", "copiado": "Kopiert", "aprox": "Die Maya-Aussprache ist ungefähr.", "otro": "Zurück und eine andere Sprache übersetzen", "decir": "Laut vorlesen", "misFrases": "Meine Sätze", "agregar": "Hinzufügen", "nueva": "Neuen Satz schreiben", "guardarCopia": "Kopie speichern", "cargarCopia": "Kopie laden", "base": ["Ich kann nicht sprechen, aber schreiben.", "Ich brauche bitte Hilfe.", "Bitte rufen Sie meine Familie an."], "alarma": "Alarm auslösen", "enviar": "Nachricht senden", "contacto": "Vertrauensnummer", "auxilio": "Hilfe! Ich kann nicht sprechen. Ich brauche Hilfe."}, "ja": {"titulo": "マヤ語翻訳", "vacio": "「話す」か「入力」をタップ", "hablar": "話す", "escribir": "入力", "detener": "停止", "frase": "あなたの文", "placeholder": "ここに話すか入力してください", "borrar": "消去", "copiar": "コピー", "traducir": "マヤ語に翻訳", "listo": "完了", "cerrar": "閉じる", "escuchar": "聞く", "maya": "マヤ語", "espanol": "スペイン語", "escuchando": "聞き取り中…", "traduciendo": "翻訳中…", "primero": "まず文を話すか入力してください。", "permiso": "マイクの使用を許可してください。", "nodictado": "音声入力は使えません。文字を入力してください。", "fallo": "ここでは翻訳できません。Google 翻訳を開いて結果を貼り付けてください。", "abrirG": "Google 翻訳を開く", "pegar": "貼り付け", "pegaAqui": "マヤ語の訳をここに貼り付け", "copiado": "コピーしました", "aprox": "マヤ語の発音はおおよそです。", "otro": "戻って別の言語を翻訳する", "decir": "声に出す", "misFrases": "よく使う文", "agregar": "追加", "nueva": "新しい文を入力", "guardarCopia": "バックアップ保存", "cargarCopia": "バックアップ読込", "base": ["話せませんが、書くことはできます。", "助けてください。", "家族に連絡してください。"], "alarma": "警報を鳴らす", "enviar": "メッセージを送る", "contacto": "信頼できる人の電話番号", "auxilio": "助けて！話せません。助けが必要です。"}, "ko": {"titulo": "마야어 번역기", "vacio": "말하기 또는 쓰기를 누르세요", "hablar": "말하기", "escribir": "쓰기", "detener": "중지", "frase": "내 문장", "placeholder": "여기에 말하거나 입력하세요", "borrar": "지우기", "copiar": "복사", "traducir": "마야어로 번역", "listo": "완료", "cerrar": "닫기", "escuchar": "듣기", "maya": "마야어", "espanol": "스페인어", "escuchando": "듣는 중…", "traduciendo": "번역 중…", "primero": "먼저 문장을 말하거나 입력하세요.", "permiso": "마이크 사용을 허용해 주세요.", "nodictado": "음성 입력을 사용할 수 없습니다. 직접 입력하세요.", "fallo": "여기서 번역할 수 없습니다. Google 번역을 열고 결과를 붙여넣으세요.", "abrirG": "Google 번역 열기", "pegar": "붙여넣기", "pegaAqui": "마야어 번역을 여기에 붙여넣기", "copiado": "복사됨", "aprox": "마야어 발음은 근사치입니다.", "otro": "돌아가서 다른 언어 번역하기", "decir": "소리 내어 말하기", "misFrases": "내 문장 모음", "agregar": "문장 추가", "nueva": "새 문장을 입력하세요", "guardarCopia": "백업 저장", "cargarCopia": "백업 불러오기", "base": ["말을 할 수 없지만 글은 쓸 수 있어요.", "도와주세요.", "제 가족에게 연락해 주세요."], "alarma": "경보 울리기", "enviar": "메시지 보내기", "contacto": "믿을 수 있는 사람 번호", "auxilio": "도와주세요! 저는 말을 할 수 없어요. 도움이 필요해요."}, "it": {"titulo": "Traduttore maya", "vacio": "Tocca Parla o Scrivi per iniziare", "hablar": "Parla", "escribir": "Scrivi", "detener": "Ferma", "frase": "La tua frase", "placeholder": "Parla o scrivi qui", "borrar": "Cancella", "copiar": "Copia", "traducir": "Traduci in maya", "listo": "Fatto", "cerrar": "Chiudi", "escuchar": "Ascolta", "maya": "Maya", "espanol": "Spagnolo", "escuchando": "In ascolto…", "traduciendo": "Traduzione in corso…", "primero": "Prima di' o scrivi una frase.", "permiso": "Consenti il microfono per dettare.", "nodictado": "Dettatura non disponibile. Scrivi il testo.", "fallo": "Impossibile tradurre qui. Apri Google Traduttore e incolla il risultato.", "abrirG": "Apri Google Traduttore", "pegar": "Incolla", "pegaAqui": "Incolla qui la traduzione in maya", "copiado": "Copiato", "aprox": "La pronuncia maya è approssimativa.", "otro": "Torna per tradurre un'altra lingua", "decir": "Di' ad alta voce", "misFrases": "Le mie frasi", "agregar": "Aggiungi", "nueva": "Scrivi una nuova frase", "guardarCopia": "Salva copia", "cargarCopia": "Carica copia", "base": ["Non posso parlare, ma posso scrivere.", "Ho bisogno di aiuto, per favore.", "Per favore, chiamate la mia famiglia."], "alarma": "Suona l'allarme", "enviar": "Invia messaggio", "contacto": "Numero di fiducia", "auxilio": "Aiuto! Non posso parlare. Ho bisogno di aiuto."}, "tr": {"titulo": "Maya çevirmeni", "vacio": "Başlamak için Konuş veya Yaz'a dokun", "hablar": "Konuş", "escribir": "Yaz", "detener": "Durdur", "frase": "Cümlen", "placeholder": "Burada konuş veya yaz", "borrar": "Temizle", "copiar": "Kopyala", "traducir": "Maya diline çevir", "listo": "Tamam", "cerrar": "Kapat", "escuchar": "Dinle", "maya": "Maya dili", "espanol": "İspanyolca", "escuchando": "Dinliyor…", "traduciendo": "Çevriliyor…", "primero": "Önce bir cümle söyle veya yaz.", "permiso": "Yazdırmak için mikrofona izin ver.", "nodictado": "Sesle yazma kullanılamıyor. Metni yaz.", "fallo": "Burada çevrilemedi. Google Çeviri'yi aç ve sonucu yapıştır.", "abrirG": "Google Çeviri'yi aç", "pegar": "Yapıştır", "pegaAqui": "Maya çevirisini buraya yapıştır", "copiado": "Kopyalandı", "aprox": "Maya telaffuzu yaklaşıktır.", "otro": "Başka bir dil çevirmek için geri dön", "decir": "Sesli söyle", "misFrases": "Cümlelerim", "agregar": "Cümle ekle", "nueva": "Yeni bir cümle yaz", "guardarCopia": "Yedeği kaydet", "cargarCopia": "Yedeği yükle", "base": ["Konuşamıyorum ama yazabiliyorum.", "Lütfen yardım edin.", "Lütfen ailemi arayın."], "alarma": "Alarmı çal", "enviar": "Mesaj gönder", "contacto": "Güvendiğim numara", "auxilio": "İmdat! Konuşamıyorum. Yardıma ihtiyacım var."}, "nl": {"titulo": "Maya-vertaler", "vacio": "Tik op Spreken of Typen om te beginnen", "hablar": "Spreken", "escribir": "Typen", "detener": "Stop", "frase": "Jouw zin", "placeholder": "Spreek of typ hier", "borrar": "Wissen", "copiar": "Kopiëren", "traducir": "Vertalen naar Maya", "listo": "Klaar", "cerrar": "Sluiten", "escuchar": "Luisteren", "maya": "Maya", "espanol": "Spaans", "escuchando": "Luisteren…", "traduciendo": "Vertalen…", "primero": "Zeg of typ eerst een zin.", "permiso": "Sta de microfoon toe om te dicteren.", "nodictado": "Dicteren is niet beschikbaar. Typ de tekst.", "fallo": "Hier vertalen lukte niet. Open Google Translate en plak het resultaat.", "abrirG": "Google Translate openen", "pegar": "Plakken", "pegaAqui": "Plak hier de Maya-vertaling", "copiado": "Gekopieerd", "aprox": "De Maya-uitspraak is bij benadering.", "otro": "Terug om een andere taal te vertalen", "decir": "Hardop zeggen", "misFrases": "Mijn zinnen", "agregar": "Zin toevoegen", "nueva": "Typ een nieuwe zin", "guardarCopia": "Kopie opslaan", "cargarCopia": "Kopie laden", "base": ["Ik kan niet praten, maar wel schrijven.", "Ik heb hulp nodig.", "Bel alstublieft mijn familie."], "alarma": "Alarm laten klinken", "enviar": "Bericht sturen", "contacto": "Vertrouwd telefoonnummer", "auxilio": "Help! Ik kan niet praten. Ik heb hulp nodig."}, "pl": {"titulo": "Tłumacz na maja", "vacio": "Dotknij Mów lub Pisz, aby zacząć", "hablar": "Mów", "escribir": "Pisz", "detener": "Zatrzymaj", "frase": "Twoje zdanie", "placeholder": "Mów lub pisz tutaj", "borrar": "Wyczyść", "copiar": "Kopiuj", "traducir": "Przetłumacz na maja", "listo": "Gotowe", "cerrar": "Zamknij", "escuchar": "Słuchaj", "maya": "Maja", "espanol": "Hiszpański", "escuchando": "Słucham…", "traduciendo": "Tłumaczę…", "primero": "Najpierw powiedz lub napisz zdanie.", "permiso": "Zezwól na mikrofon, aby dyktować.", "nodictado": "Dyktowanie niedostępne. Wpisz tekst.", "fallo": "Nie udało się przetłumaczyć. Otwórz Tłumacza Google i wklej wynik.", "abrirG": "Otwórz Tłumacza Google", "pegar": "Wklej", "pegaAqui": "Wklej tutaj tłumaczenie na maja", "copiado": "Skopiowano", "aprox": "Wymowa maja jest przybliżona.", "otro": "Wróć, aby przetłumaczyć inny język", "decir": "Powiedz na głos", "misFrases": "Moje zdania", "agregar": "Dodaj zdanie", "nueva": "Wpisz nowe zdanie", "guardarCopia": "Zapisz kopię", "cargarCopia": "Wczytaj kopię", "base": ["Nie mogę mówić, ale mogę pisać.", "Potrzebuję pomocy.", "Proszę zadzwonić do mojej rodziny."], "alarma": "Włącz alarm", "enviar": "Wyślij wiadomość", "contacto": "Zaufany numer telefonu", "auxilio": "Ratunku! Nie mogę mówić. Potrzebuję pomocy."}};
+var DIARIAS={"🆘 Acoso y auxilio": ["¡Auxilio!", "No me toques.", "Déjame en paz.", "Me están acosando.", "Me siguen.", "Tengo miedo.", "Llamen a la policía.", "Me quieren hacer daño."], "🌅 Al levantarme": ["Buenos días.", "¿Dormiste bien?", "Dormí bien.", "Dormí mal.", "¿Qué hora es?", "Quiero bañarme.", "Necesito ayuda para vestirme."], "🍳 Desayuno": ["Tengo hambre.", "Quiero desayunar.", "Quiero café, por favor.", "Quiero agua.", "Gracias, ya no quiero más."], "🍽️ Comida y cena": ["¿Qué vamos a comer?", "Quiero almorzar.", "Está muy rico.", "Está muy caliente.", "No me gusta.", "Quiero cenar."], "🚻 Baño": ["Necesito ir al baño.", "Es urgente.", "Está ocupado, un momento.", "Necesito papel, por favor.", "Necesito una toalla.", "Ayúdame a levantarme.", "Ya terminé."], "🩺 Salud y doctor": ["Me siento mal.", "Me duele aquí.", "Me duele la cabeza.", "Me duele el estómago.", "Tengo fiebre.", "Estoy mareado.", "Me cuesta respirar.", "Soy alérgico a algo.", "Necesito mi medicina.", "¿Cada cuánto la tomo?", "No entendí, ¿me lo escribe?"], "❤️ Intimidad": ["Te quiero.", "Abrázame.", "Quiero estar contigo.", "¿Quieres hacer el amor?", "Sí, quiero.", "Hoy no quiero.", "Más despacio, por favor.", "Detente, por favor.", "Usemos protección."], "🙂 Cómo me siento": ["Estoy contento.", "Estoy triste.", "Estoy cansado.", "Estoy preocupado.", "Quiero estar solo un momento.", "Gracias.", "Perdón."], "🚌 En la calle": ["¿Cuánto cuesta?", "¿Dónde está la parada?", "Aquí me bajo, por favor.", "Estoy perdido.", "Llamen a mi familia."]};
+var SECCION_SOS="🆘 Acoso y auxilio",CLAVE_TEL="contacto";
+var MAYA={"¡Auxilio!": "¡Áantaten!", "No me toques.": "Ma' a tach'iken.", "Déjame en paz.": "Cha'aken.", "Me están acosando.": "Ku k'aas t'aaniko'ob teen.", "Me siguen.": "Ku bino'ob tin paach.", "Tengo miedo.": "Sajaken.", "Llamen a la policía.": "T'aanex polisia.", "Me quieren hacer daño.": "Ku k'áato'ob u beetik k'aas teen.", "Alguien me tocó y no me gustó.": "Yaan máax tu tach'iken, ma' uts teen.", "No quiero ir con esa persona.": "Ma' in k'áat in bin yéetel le máak.", "Me pidieron guardar un secreto.": "Tu k'áato'ob teen ma' in a'alik jump'éel ba'al.", "Me molestan en la escuela.": "Ku k'aas beetiko'ob teen tu kúuchil xook.", "Me piden fotos.": "Ku k'áato'ob foto teen.", "Quiero hablar con un adulto de confianza.": "In k'áat in t'aan yéetel jump'éel nojoch máak ku yilik teen.", "Busquen a mis papás.": "Kaxtex in taata yéetel in na'.", "Buenos días.": "Ma'alob k'iin.", "¿Dormiste bien?": "¿Ma'alob wa a wenel?", "Dormí bien.": "Ma'alob in wenel.", "Dormí mal.": "Ma' ma'alob in wenel.", "¿Qué hora es?": "¿Jaytúul oora?", "Quiero bañarme.": "In k'áat in bañartik in wíinklal.", "Necesito ayuda para vestirme.": "K'a'abéet in áantaj utia'al in ts'aik in nook'.", "Tengo hambre.": "Yaan in wi'ij.", "Quiero desayunar.": "In k'áat in jaantal.", "Quiero café, por favor.": "In k'áat kaafe, por favor.", "Quiero agua.": "In k'áat ja'.", "Gracias, ya no quiero más.": "Dyos bo'otik, ts'o'ok; ma' tun in k'áat uláak'.", "¿Qué vamos a comer?": "¿Ba'ax k jaantik?", "Quiero almorzar.": "In k'áat in jaantal.", "Está muy rico.": "Hach ki'.", "Está muy caliente.": "Hach chokoj.", "No me gusta.": "Ma' uts teen.", "Quiero cenar.": "In k'áat in jaantal áak'ab.", "Necesito ir al baño.": "K'a'abéet in bin tu kúuchil baño.", "Es urgente.": "Hach k'a'abéet bejla'e'.", "Está ocupado, un momento.": "Yaan máax te'elo'; páaytene' jump'íit.", "Necesito papel, por favor.": "K'a'abéet jun, por favor.", "Necesito una toalla.": "K'a'abéet jump'éel toalla.", "Ayúdame a levantarme.": "Áantaten in wa'alal.", "Ya terminé.": "Ts'o'ok.", "Me siento mal.": "K'oja'anen.", "Me duele aquí.": "Yaj teen te'ela'.", "Me duele la cabeza.": "Yaj in pool.", "Me duele el estómago.": "Yaj in nak'.", "Tengo fiebre.": "Yaan in chokwil.", "Estoy mareado.": "Ku sutul in pool.", "Me cuesta respirar.": "Talam teen in ik'el.", "Soy alérgico a algo.": "Yaan ba'al ku k'oja'ankúunsik teen.", "Necesito mi medicina.": "K'a'abéet in ts'aak.", "¿Cada cuánto la tomo?": "¿Jaytúul óoral in uk'ik?", "No entendí, ¿me lo escribe?": "Ma' tin náatik; ¿a ts'íibtik wa teen?", "Te quiero.": "Tin yaabiltech.", "Abrázame.": "Abrazaaten.", "Quiero estar contigo.": "In k'áat in yaanal yéetel tech.", "¿Quieres hacer el amor?": "¿A k'áat wa k yaabiltik k baaj?", "Sí, quiero.": "Ja'a', in k'áat.", "Hoy no quiero.": "Bejla'e' ma' in k'áat.", "Más despacio, por favor.": "Ma' hach súutuk, por favor.", "Detente, por favor.": "P'aat, por favor.", "Usemos protección.": "K'a'abéet k meyajtik protección.", "Estoy contento.": "Ki'imak in wóol.", "Estoy triste.": "Yaj in wóol.", "Estoy cansado.": "Ts'o'ok in muuk'.", "Estoy preocupado.": "Yaan in tuukul.", "Quiero estar solo un momento.": "In k'áat in p'aatal chéen ten jump'íit.", "Gracias.": "Dyos bo'otik.", "Perdón.": "Perdonaaten.", "¿Cuánto cuesta?": "¿Bahux?", "¿Dónde está la parada?": "¿Tu'ux yaan le parada?", "Aquí me bajo, por favor.": "Te'ela' kin jóok'ol, por favor.", "Estoy perdido.": "Ch'ayanen.", "Llamen a mi familia.": "T'aanex in láak'tsilo'ob.", "No puedo hablar, pero puedo escribir.": "Ma' páajtal in t'aan, ba'ale' páajtal in ts'íibtik.", "Necesito ayuda, por favor.": "K'a'abéet áantaj teen, por favor.", "Por favor, llamen a mi familia.": "Por favor, t'aanex in láak'tsilo'ob."};
+function cacheMaya(){try{return JSON.parse(localStorage.getItem("mayaCache"))||{}}catch(e){return{}}}
+function mayaDe(f,c){return (c==="es"&&MAYA[f])||cacheMaya()[c+"|"+f]||""}
+function guardarMaya(f,c,t){var k=cacheMaya();k[c+"|"+f]=t;try{localStorage.setItem("mayaCache",JSON.stringify(k))}catch(e){}}
+var turnoF=0;
+async function verFrase(f){
+  var l=actual(),n=++turnoF,m=mayaDe(f,l[0]);
+  $("txt").value=f;pintar();
+  $("fNom").textContent=l[2]+" "+l[4];$("fOr").textContent=f;
+  $("fYua").textContent=m||"…";$("fTag").textContent=m?"· offline":"";$("fEst").textContent="";
+  abrir("dFrase");decir(f,l[1]);
+  if(m)return;
+  try{var r=await pedir(f,l[0],"yua");if(n!==turnoF)return;$("fYua").textContent=r||"—";if(r)guardarMaya(f,l[0],r)}
+  catch(e){if(n!==turnoF)return;$("fYua").textContent="—";$("fEst").textContent="Sin internet: esta frase aún no tiene traducción guardada."}
+}
+function abrirCat(n){
+  $("tCat").textContent=n;$("listaCat").textContent="";
+  DIARIAS[n].forEach(function(f){
+    var d=document.createElement("div");d.className="item";
+    var mas=crear("sec x",lista().indexOf(f)<0?"☆":"★",function(){if(lista().indexOf(f)<0){lista().push(f);guardar();mas.textContent="★"}});
+    mas.setAttribute("aria-label","Agregar a Mis frases");
+    d.append(crear("f",f,function(){verFrase(f)}),mas);
+    $("listaCat").append(d);
+  });
+  abrir("dCat");
+}
+var rec=null,base="",turno=0;
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function $(i){return document.getElementById(i)}
+function actual(){return IDIOMAS[$("idioma").value]}
+function tr(k){return T[actual()[0]][k]}
+function say(k){$("msg").textContent=k?tr(k):""}
+IDIOMAS.forEach(function(l,i){$("idioma").add(new Option(l[2]+" "+l[3]+(l[3]===l[4]?"":" · "+l[4]),i))});
+try{var g=localStorage.getItem("idioma");IDIOMAS.forEach(function(l,i){if(l[0]===g)$("idioma").value=i})}catch(e){}
+function boton(){$("mic").textContent=rec?"⏹ "+tr("detener"):"🎤 "+tr("hablar");$("mic").className=rec?"rec":""}
+function pintar(){$("vista").textContent=$("txt").value.trim()||tr("vacio")}
+function cambiarIdioma(){
+  parar();say("");
+  var c=actual()[0];
+  document.documentElement.lang=c;document.documentElement.dir=(c==="ar"||c==="ur")?"rtl":"ltr";
+  document.title=tr("titulo");
+  document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=tr(e.dataset.t)});
+  document.querySelectorAll("[data-p]").forEach(function(e){e.placeholder=tr(e.dataset.p)});
+  boton();pintar();
+  try{localStorage.setItem("idioma",c)}catch(e){}
+}
+function abrir(id){if(!$(id).open)$(id).showModal()}
+function cerrar(id){$(id).close()}
+function hablar(){abrir("dTxt");say(SR?"":"nodictado")}
+function alternar(){
+  if(!rec){SR?iniciar():say("nodictado");return}
+  rec.fin=true;
+  try{rec.stop()}catch(e){terminar(rec)}
+  var r=rec;setTimeout(function(){terminar(r)},1500);
+}
+function terminar(r){
+  if(rec!==r)return;
+  parar();
+  if($("txt").value.trim())traducir();
+}
+function iniciar(){
+  detenerVoz();
+  var r=new SR();r.lang=actual()[1];r.continuous=false;r.interimResults=true;
+  var ultima=Date.now();
+  function junta(){base=$("txt").value;if(base&&!/\s$/.test(base))base+=" "}
+  junta();
+  r.onresult=function(e){
+    if(rec!==r)return;
+    ultima=Date.now();
+    var t="";for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;
+    $("txt").value=base+t;
+  };
+  r.onerror=function(e){
+    if(rec!==r||e.error==="no-speech"||e.error==="aborted")return;
+    parar();
+    say(e.error==="not-allowed"||e.error==="service-not-allowed"?"permiso":"nodictado");
+  };
+  r.onend=function(){
+    if(rec!==r)return;
+    if(r.fin){terminar(r);return}
+    if(Date.now()-ultima>60000){parar();return}
+    junta();
+    try{r.start()}catch(e){parar()}
+  };
+  try{r.start();rec=r;boton();say("escuchando")}catch(e){say("nodictado")}
+}
+function parar(){
+  var r=rec;rec=null;
+  try{r&&r.stop()}catch(e){}
+  boton();
+  if($("msg").textContent===tr("escuchando"))say("");
+}
+function borrar(){parar();$("txt").value="";say("")}
+async function pedir(q,de,a){
+  var c=new AbortController(),reloj=setTimeout(function(){c.abort()},10000);
+  try{
+    var r=await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl="+de+"&tl="+a+"&dt=t&q="+encodeURIComponent(q),{signal:c.signal});
+    if(!r.ok)throw new Error(r.status);
+    var d=await r.json();
+    return d[0].map(function(x){return x[0]||""}).join("");
+  }finally{clearTimeout(reloj)}
+}
+async function traducir(){
+  var q=$("txt").value.trim();
+  if(!q){abrir("dTxt");say("primero");return}
+  parar();if($("dTxt").open)cerrar("dTxt");
+  var l=actual(),n=++turno;
+  $("rOrig").hidden=l[0]==="es";$("nOrig").textContent=l[2]+" "+l[4];
+  $("tOrig").textContent=q;$("tEs").textContent=l[0]==="es"?q:"…";$("tYua").textContent="…";
+  $("mayaIn").value="";$("manual").hidden=true;$("estado").textContent=tr("traduciendo");
+  $("bOtros").textContent="🌐 "+(OTROS[l[0]]||OTROS.es);abrir("dRes");
+  var res=await Promise.allSettled([l[0]==="es"?Promise.resolve(q):pedir(q,l[0],"es"),pedir(q,l[0],"yua")]);
+  if(n!==turno)return;
+  $("tEs").textContent=res[0].value||"—";$("tYua").textContent=res[1].value||"";
+  var mal=!res[0].value||!res[1].value;
+  $("manual").hidden=!mal;$("estado").textContent=mal?tr("fallo"):"";
+}
+function regresar(){turno++;cerrar("dRes");$("txt").value="";say("");pintar();$("idioma").focus()}
+var OTROS={"es":"Traducir a otros idiomas","en":"Translate to other languages","zh-CN":"翻译成其他语言","hi":"अन्य भाषाओं में अनुवाद करें","fr":"Traduire dans d'autres langues","ar":"ترجمة إلى لغات أخرى","bn":"অন্য ভাষায় অনুবাদ করুন","pt":"Traduzir para outros idiomas","ru":"Перевести на другие языки","ur":"دوسری زبانوں میں ترجمہ کریں","id":"Terjemahkan ke bahasa lain","de":"In andere Sprachen übersetzen","ja":"他の言語に翻訳","ko":"다른 언어로 번역","it":"Traduci in altre lingue","tr":"Diğer dillere çevir","nl":"Vertaal naar andere talen","pl":"Przetłumacz na inne języki"};
+var turnoO=0;
+function abrirOtros(){
+  var o=actual(),s=$("idDest");s.textContent="";
+  IDIOMAS.forEach(function(l,i){if(l[0]===o[0])return;var op=document.createElement("option");op.value=i;op.textContent=l[2]+" "+l[4];s.append(op)});
+  var pref=o[0]==="es"?"en":"es";IDIOMAS.forEach(function(l,i){if(l[0]===pref)s.value=i});
+  $("tOtros").textContent="🌐 "+(OTROS[o[0]]||OTROS.es);
+  abrir("dOtros");traducirOtros();
+}
+async function traducirOtros(){
+  var o=actual(),d=IDIOMAS[$("idDest").value],q=$("tOrig").textContent,n=++turnoO;
+  $("nDest").textContent=d[2]+" "+d[4];$("tDest").textContent="…";$("eDest").textContent="";
+  try{var r=await pedir(q,o[0],d[0]);if(n!==turnoO)return;$("tDest").textContent=r||"—"}
+  catch(e){if(n!==turnoO)return;$("tDest").textContent="—";$("eDest").textContent="📴 Sin internet · No internet"}
+}
+var propias={};
+try{propias=JSON.parse(localStorage.getItem("frases"))||{}}catch(e){}
+function lista(){var c=actual()[0];return propias[c]||(propias[c]=tr("base").slice())}
+function guardar(){try{localStorage.setItem("frases",JSON.stringify(propias))}catch(e){}}
+function crear(clase,texto,accion){var b=document.createElement("button");b.className=clase;b.textContent=texto;b.onclick=accion;return b}
+function pintarFrases(){
+  $("lista").textContent="";
+  lista().forEach(function(f,i){
+    var d=document.createElement("div");d.className="item";
+    d.append(crear("f",f,function(){verFrase(f)}),
+      crear("sec x","✏️",function(){editar(i)}),
+      crear("sec x","✕",function(){if(confirm(tr("borrar")+": "+f)){lista().splice(i,1);guardar();pintarFrases()}}));
+    $("lista").append(d);
+  });
+  if(actual()[0]!=="es")return;
+  Object.keys(DIARIAS).forEach(function(n){
+    $("lista").append(crear("sec cat","▶ "+n,function(){abrirCat(n)}));
+  });
+}
+function abrirFrases(){parar();pintarFrases();abrir("dFra")}
+function agregar(){var f=$("nueva").value.trim();if(!f)return;lista().push(f);guardar();$("nueva").value="";pintarFrases()}
+var editIdx=-1;
+function editar(i){editIdx=i;$("edTxt").value=lista()[i];abrir("dEdit");$("edTxt").focus()}
+function guardarEd(){var v=$("edTxt").value.trim();if(!v||editIdx<0)return;lista()[editIdx]=v;guardar();pintarFrases();cerrar("dEdit")}
+function aviso(t){var a=$("aviso");a.textContent=t;$("qrEst").textContent=t;a.hidden=false;clearTimeout(aviso.t);aviso.t=setTimeout(function(){a.hidden=true;$("qrEst").textContent=""},2000)}
+async function compartir(){
+  var u=location.href.split(/[?#]/)[0];
+  try{if(navigator.share){await navigator.share({title:document.title,url:u});return}}catch(e){if(e&&e.name==="AbortError")return}
+  try{await navigator.clipboard.writeText(u);aviso(tr("copiado"))}catch(e){prompt("",u)}
+}
+function abrirQR(){
+  var u=location.href.split(/[?#]/)[0],q=qrcode(0,"M");q.addData(u);q.make();
+  $("qr").innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});
+  $("qrUrl").textContent=u;$("qrEst").textContent="";abrir("dQR");
+}
+function guardarCopia(){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(propias)],{type:"application/json"}));
+  a.download="mis-frases.json";a.click();
+}
+async function cargarCopia(el){
+  try{
+    var d=JSON.parse(await el.files[0].text());
+    Object.keys(d).forEach(function(c){
+      if(T.hasOwnProperty(c)&&Array.isArray(d[c]))propias[c]=d[c].filter(function(x){return typeof x==="string"});
+    });
+    guardar();pintarFrases();
+  }catch(e){}
+  el.value="";
+}
+function vozAlta(){var t=$("txt").value.trim();if(!t){abrir("dTxt");say("primero");return}decir(t,actual()[1])}
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+var sirena=null,lugar="";
+function enlaces(){
+  var n=$("tel").value.replace(/[^\d+]/g,""),m=encodeURIComponent(tr("auxilio")+(lugar?" "+lugar:""));
+  $("asms").href="sms:"+n+"?&body="+m;
+  $("awa").href="https://wa.me/"+n.replace("+","")+"?text="+m;
+  try{localStorage.setItem(CLAVE_TEL,$("tel").value)}catch(e){}
+}
+function abrirSOS(){
+  parar();
+  try{$("tel").value=localStorage.getItem(CLAVE_TEL)||""}catch(e){}
+  $("rapidas").textContent="";
+  if(actual()[0]==="es")DIARIAS[SECCION_SOS].slice(0,4).forEach(function(f){$("rapidas").append(crear("sec",f,function(){parar_alarma();verFrase(f)}))});
+  lugar="";enlaces();abrir("dSOS");
+  if(navigator.geolocation)navigator.geolocation.getCurrentPosition(function(p){
+    lugar="https://maps.google.com/?q="+p.coords.latitude+","+p.coords.longitude;enlaces();
+  },function(){},{enableHighAccuracy:true,timeout:10000});
+}
+function alarma(){
+  parar_alarma();
+  var A=window.AudioContext||window.webkitAudioContext,a=A&&new A(),o,n=0;
+  if(a){o=a.createOscillator();o.type="square";var g=a.createGain();g.gain.value=0;o.connect(g);g.connect(a.destination);o.start()}
+  function paso(){
+    var fase=n++%12;
+    if(o){g.gain.value=fase<6?1:0;o.frequency.value=fase%2?1400:900}
+    if(fase===6)decir(tr("auxilio"),actual()[1]);
+    if(fase===0&&navigator.vibrate)navigator.vibrate([500,200,500]);
+  }
+  paso();sirena={a:a,id:setInterval(paso,500)};
+}
+function parar_alarma(){
+  if(sirena){clearInterval(sirena.id);if(sirena.a)sirena.a.close();sirena=null}
+  detenerVoz();
+}
+function abrirGoogle(){window.open("https://translate.google.com/?sl="+actual()[0]+"&tl=yua&op=translate&text="+encodeURIComponent($("txt").value.trim()),"_blank")}
+async function copiar(){
+  try{await navigator.clipboard.writeText($("txt").value);say("copiado")}
+  catch(e){$("txt").select()}
+}
+async function pegar(){
+  try{$("mayaIn").value=await navigator.clipboard.readText()}
+  catch(e){$("mayaIn").focus()}
+}
+function decir(t,lang){
+  t=(t||"").trim();
+  if(!t||t==="…"||t==="—"||!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  var u=new SpeechSynthesisUtterance(t);u.lang=lang;u.rate=0.85;
+  var v=speechSynthesis.getVoices(),p=lang.slice(0,2);
+  var x=v.filter(function(x){return x.lang.replace("_","-")===lang})[0]||v.filter(function(x){return x.lang.slice(0,2)===p})[0];
+  if(x)u.voice=x;
+  speechSynthesis.speak(u);
+}
+function detenerVoz(){if(window.speechSynthesis)speechSynthesis.cancel()}
+cambiarIdioma();
+</script>
+</body>
+</html>
