@@ -487,6 +487,30 @@ function creditos(){
 }
 setTimeout(creditos,8000);setInterval(creditos,60000);
   </script>
+  <script>
+/* Actualizador: cada 3 min revisa si la página cambió y, si no la estás usando, la reinicia para mostrar los cambios */
+function actualizador(recargar){
+  var CADA_MIN=3,SIEMPRE=false; /* SIEMPRE=true: reinicia cada 3 min aunque no haya cambios */
+  var u=location.pathname,base=Math.floor(Date.parse(document.lastModified)/1000)||0,h0=null;
+  recargar=recargar||function(){location.reload()};
+  function hash(s){var x=5381,i=s.length;while(i)x=(x*33)^s.charCodeAt(--i);return x>>>0}
+  function ocupado(){var t=document.getElementById("txt");return !!document.querySelector("dialog[open]")||!!(t&&t.value.trim())}
+  async function revisar(){
+    try{
+      if(navigator.serviceWorker)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update()}).catch(function(){});
+      if(navigator.onLine===false)return;
+      var r=await fetch(u+"?upd="+Date.now(),{cache:"no-store"});if(!r.ok)return;
+      var lm=Math.floor(Date.parse(r.headers.get("last-modified")||"")/1000),cambio=SIEMPRE;
+      if(lm&&base){if(lm>base+1)cambio=true}
+      else{var h=hash(await r.text());if(h0===null)h0=h;else if(h!==h0)cambio=true}
+      if(cambio&&!ocupado())recargar();
+    }catch(e){}
+  }
+  setInterval(revisar,CADA_MIN*60000);
+  return revisar;
+}
+actualizador();
+  </script>
   
 </body>
 </html>
