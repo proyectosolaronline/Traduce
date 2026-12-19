@@ -429,5 +429,64 @@ function decir(t,lang){
 function detenerVoz(){if(window.speechSynthesis)speechSynthesis.cancel()}
 cambiarIdioma();
 </script>
+  <script>
+/* Crédito: barra discreta que cruza de derecha a izquierda cada minuto, en el idioma elegido */
+function creditos(){
+  var URL_DIR="https://proyectosolaronline.github.io/cenotes-artesanias-gastronomia-y-arqueologia-maya-yucatan/";
+  var M={
+    "es":["Esta web app fue desarrollada en conjunto por Prototipo Web App y Claude, IA de Anthropic. Gracias a esto es gratis para todos.","Apoya negocios de Yucatán"],
+    "en":["This web app was developed jointly by Prototipo Web App and Claude, Anthropic's AI. Thanks to this, it is free for everyone.","Support Yucatán businesses"],
+    "zh-CN":["本网络应用由 Prototipo Web App 与 Anthropic 的人工智能 Claude 共同开发，因此对所有人免费。","支持尤卡坦的商家"],
+    "hi":["यह वेब ऐप Prototipo Web App और Anthropic के AI Claude ने मिलकर बनाया है। इसी वजह से यह सभी के लिए मुफ़्त है।","यूकाटन के व्यवसायों का समर्थन करें"],
+    "fr":["Cette application web a été développée conjointement par Prototipo Web App et Claude, l'IA d'Anthropic. Grâce à cela, elle est gratuite pour tous.","Soutenez les commerces du Yucatán"],
+    "ar":["تم تطوير تطبيق الويب هذا بالتعاون بين Prototipo Web App وClaude، الذكاء الاصطناعي من Anthropic. بفضل ذلك هو مجاني للجميع.","ادعم أعمال يوكاتان"],
+    "bn":["এই ওয়েব অ্যাপটি Prototipo Web App এবং Anthropic-এর এআই Claude মিলে তৈরি করেছে। এ কারণেই এটি সবার জন্য বিনামূল্যে।","ইউকাতানের ব্যবসাগুলোকে সমর্থন করুন"],
+    "pt":["Este aplicativo web foi desenvolvido em conjunto pela Prototipo Web App e pelo Claude, IA da Anthropic. Graças a isso, é gratuito para todos.","Apoie os negócios de Yucatán"],
+    "ru":["Это веб-приложение разработано совместно Prototipo Web App и Claude, ИИ от Anthropic. Благодаря этому оно бесплатно для всех.","Поддержите бизнес Юкатана"],
+    "ur":["یہ ویب ایپ Prototipo Web App اور Anthropic کے AI Claude نے مل کر بنائی ہے۔ اسی وجہ سے یہ سب کے لیے مفت ہے۔","یوکاتان کے کاروباروں کی مدد کریں"],
+    "id":["Aplikasi web ini dikembangkan bersama oleh Prototipo Web App dan Claude, AI dari Anthropic. Berkat itu, aplikasi ini gratis untuk semua orang.","Dukung bisnis Yucatán"],
+    "de":["Diese Web-App wurde gemeinsam von Prototipo Web App und Claude, der KI von Anthropic, entwickelt. Dadurch ist sie für alle kostenlos.","Unterstütze Unternehmen in Yucatán"],
+    "ja":["このウェブアプリは、Prototipo Web App と Anthropic の AI「Claude」が共同で開発しました。そのため、誰でも無料で使えます。","ユカタンの事業者を応援しよう"],
+    "ko":["이 웹 앱은 Prototipo Web App과 Anthropic의 AI Claude가 함께 개발했습니다. 덕분에 모두에게 무료입니다.","유카탄의 업체를 응원하세요"],
+    "it":["Questa web app è stata sviluppata insieme da Prototipo Web App e Claude, l'IA di Anthropic. Grazie a questo è gratuita per tutti.","Sostieni le attività dello Yucatán"],
+    "tr":["Bu web uygulaması, Prototipo Web App ile Anthropic'in yapay zekâsı Claude tarafından birlikte geliştirildi. Bu sayede herkes için ücretsizdir.","Yucatán işletmelerine destek ol"],
+    "nl":["Deze webapp is samen ontwikkeld door Prototipo Web App en Claude, de AI van Anthropic. Daardoor is hij gratis voor iedereen.","Steun bedrijven in Yucatán"],
+    "pl":["Ta aplikacja internetowa została opracowana wspólnie przez Prototipo Web App i Claude, sztuczną inteligencję Anthropic. Dzięki temu jest bezpłatna dla wszystkich.","Wspieraj firmy z Jukatanu"],
+    "yua":["Le web app beeta'ab yéetel Prototipo Web App yéetel Claude, IA ti' Anthropic. Tumen beyo', ma' u k'a'abet u bo'ota'al tumen mix máak.","Áantik le meyajo'ob ti' Yucatán"]
+  };
+  var d=document,id=function(x){return d.getElementById(x)};
+  function idioma(){
+    try{
+      var o=id("dOtros");
+      if(o&&o.open&&window.IDIOMAS){var l=IDIOMAS[id("idDest").value];if(l&&M[l[0]])return l[0]}
+      if(id("dRes")&&id("dRes").open)return "yua";
+      var a=actual()[0];if(M[a])return a;
+    }catch(e){}
+    return "yua";
+  }
+  var el=id("credito");
+  if(!el){
+    var st=d.createElement("style");
+    st.textContent="#credito{position:fixed;inset:auto 0 0 0;width:auto;height:auto;margin:0;padding:3px 0 calc(3px + env(safe-area-inset-bottom));border:0;overflow:hidden;background:rgba(0,0,0,.55);color:#fff;font:12px/1.3 system-ui,sans-serif;pointer-events:none;direction:ltr;z-index:2147483647}#credito .t{display:inline-block;white-space:nowrap;padding-left:100%;animation:crmov 30s linear forwards}#credito:hover .t{animation-play-state:paused}#credito a{pointer-events:auto;color:#fff}#credito .b{background:#f5c542;color:#000;border-radius:10px;padding:1px 8px;margin:0 6px;text-decoration:none;font-weight:700}@keyframes crmov{to{transform:translateX(-100%)}}";
+    d.head.appendChild(st);
+    el=d.createElement("div");el.id="credito";
+    if(el.showPopover)el.setAttribute("popover","manual");else el.hidden=true;
+    d.body.appendChild(el);
+  }
+  function ocultar(){if(el.hasAttribute("popover")){try{el.hidePopover()}catch(e){}}else el.hidden=true}
+  var k=idioma(),m=M[k],t=d.createElement("span");t.className="t";
+  var s1=d.createElement("span");s1.textContent=m[0];
+  if(k==="ar"||k==="ur"){s1.dir="rtl";s1.style.unicodeBidi="isolate"}
+  var b=d.createElement("a");b.className="b";b.href=URL_DIR;b.target="_blank";b.rel="noopener";b.textContent=m[1];
+  var u=d.createElement("a");u.href=URL_DIR;u.target="_blank";u.rel="noopener";u.textContent=URL_DIR;
+  t.append(s1," ",b,u);
+  t.addEventListener("animationend",ocultar);
+  el.textContent="";el.append(t);
+  if(el.hasAttribute("popover")){try{if(el.matches(":popover-open"))el.hidePopover();el.showPopover()}catch(e){}}else el.hidden=false;
+  t.style.animationDuration=Math.max(20,t.scrollWidth/60)+"s";
+}
+setTimeout(creditos,8000);setInterval(creditos,60000);
+</script>
+
 </body>
 </html>
